@@ -48,7 +48,7 @@ db.exec(`
     username TEXT NOT NULL UNIQUE,
     email TEXT NOT NULL UNIQUE,
     status_verifikasi TEXT NOT NULL DEFAULT 'Menunggu Verifikasi', -- Menunggu Verifikasi / Terverifikasi / Ditolak
-    status_akun TEXT NOT NULL DEFAULT 'Aktif',                   -- Aktif / Suspended
+    status_akun TEXT NOT NULL DEFAULT 'Belum Aktif',             -- Belum Aktif / Aktif / Suspended / Nonaktif
     tanggal_pengajuan TEXT,
     dokumen_ktp TEXT,
     dokumen_foto TEXT,
@@ -108,13 +108,31 @@ if (jumlahAdmin === 0) {
   console.log('Akun admin contoh dibuat -> username: admin | password: admin123');
 }
 
+// Status akun mengikuti status verifikasi:
+// - Menunggu Verifikasi -> Belum Aktif (belum bisa meminjam)
+// - Ditolak             -> Nonaktif
+// - Terverifikasi       -> Aktif atau Suspended (diatur admin)
+function statusAkunAwal(verifikasi, akun) {
+  if (verifikasi === 'Menunggu Verifikasi') return 'Belum Aktif';
+  if (verifikasi === 'Ditolak') return 'Nonaktif';
+  return akun;
+}
+
+// Menyelaraskan database lama yang status akunnya belum mengikuti status verifikasi
+db.exec(`
+  UPDATE pengguna SET status_akun = 'Belum Aktif'
+  WHERE status_verifikasi = 'Menunggu Verifikasi' AND status_akun <> 'Belum Aktif';
+  UPDATE pengguna SET status_akun = 'Nonaktif'
+  WHERE status_verifikasi = 'Ditolak' AND status_akun <> 'Nonaktif';
+`);
+
 // ===== Data contoh =====
 // Hanya dimasukkan kalau tabelnya masih kosong.
 // Ingin memakai data contoh terbaru? Matikan server, hapus folder server/data, lalu jalankan lagi.
 
 // [id, nama, username, email, status verifikasi, status akun, tanggal pengajuan]
 const DATA_PENGGUNA = [
-  ['USR00001', 'Nadia Putri', 'nadiaptr_', 'nadiaptr17@gmail.com', 'Menunggu Verifikasi', 'Aktif', '2026-10-20'],
+  ['USR00001', 'Nadia Putri', 'nadiaptr_', 'nadiaptr17@gmail.com', 'Terverifikasi', 'Aktif', '2026-10-20'],
   ['USR00002', 'Rizky Ananda', 'nandarizky9', 'ananda.rizky@gmail.com', 'Terverifikasi', 'Suspended', '2026-10-12'],
   ['USR00003', 'Dimas Prasetyo', 'dimasprs', 'dimas.prasetyo@gmail.com', 'Terverifikasi', 'Aktif', '2026-09-28'],
   ['USR00004', 'Salsabila Rahma', 'salsarhm', 'salsabila.rahma@gmail.com', 'Menunggu Verifikasi', 'Aktif', '2026-11-03'],
@@ -139,7 +157,7 @@ const DATA_PENGGUNA = [
   ['USR00023', 'Taufik Hidayat', 'taufikhdy', 'taufik.hidayat@gmail.com', 'Terverifikasi', 'Aktif', '2026-09-16'],
   ['USR00024', 'Nabila Zahra', 'nabilazhr', 'nabila.zahra@gmail.com', 'Terverifikasi', 'Suspended', '2026-11-25'],
   ['USR00025', 'Reza Mahendra', 'rezamhd', 'reza.mahendra@gmail.com', 'Ditolak', 'Aktif', '2026-10-15'],
-  ['USR00026', 'Anisa Fitri', 'anisaftr', 'anisa.fitri@gmail.com', 'Menunggu Verifikasi', 'Aktif', '2026-12-04'],
+  ['USR00026', 'Anisa Fitri', 'anisaftr', 'anisa.fitri@gmail.com', 'Terverifikasi', 'Aktif', '2026-12-04'],
   ['USR00027', 'Galih Ramadhan', 'galihrmd', 'galih.ramadhan@gmail.com', 'Terverifikasi', 'Aktif', '2026-09-23'],
   ['USR00028', 'Melati Suryani', 'melatisry', 'melati.suryani@gmail.com', 'Terverifikasi', 'Aktif', '2026-09-03'],
   ['USR00029', 'Ilham Akbar', 'ilhamakb', 'ilham.akbar@gmail.com', 'Menunggu Verifikasi', 'Aktif', '2026-12-06'],
@@ -157,7 +175,7 @@ const DATA_PENGGUNA = [
   ['USR00041', 'Rudi Hartono', 'rudihrt', 'rudi.hartono@gmail.com', 'Menunggu Verifikasi', 'Aktif', '2026-12-05'],
   ['USR00042', 'Ayu Lestari', 'ayulst', 'ayu.lestari@gmail.com', 'Terverifikasi', 'Suspended', '2026-11-22'],
   ['USR00043', 'Doni Saputra', 'donisptr', 'doni.saputra@gmail.com', 'Terverifikasi', 'Aktif', '2026-10-01'],
-  ['USR00044', 'Lina Marlina', 'linamrl', 'lina.marlina@gmail.com', 'Menunggu Verifikasi', 'Aktif', '2026-11-20'],
+  ['USR00044', 'Lina Marlina', 'linamrl', 'lina.marlina@gmail.com', 'Terverifikasi', 'Aktif', '2026-11-20'],
   ['USR00045', 'Farhan Maulana', 'farhanml', 'farhan.maulana@gmail.com', 'Ditolak', 'Aktif', '2026-08-16'],
   ['USR00046', 'Sekar Ayu', 'sekarayu', 'sekar.ayu@gmail.com', 'Terverifikasi', 'Aktif', '2026-08-07'],
   ['USR00047', 'Hafiz Ramadhan', 'hafizrmd', 'hafiz.ramadhan@gmail.com', 'Terverifikasi', 'Aktif', '2026-10-05'],
@@ -206,8 +224,9 @@ if (jumlahPengguna === 0) {
                           dokumen_ktp, dokumen_foto, ktp_diperiksa, foto_diperiksa)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  DATA_PENGGUNA.forEach(([id, nama, username, email, verifikasi, akun, tanggal]) => {
+  DATA_PENGGUNA.forEach(([id, nama, username, email, verifikasi, akunAsal, tanggal]) => {
     const namaDepan = nama.split(' ')[0];
+    const akun = statusAkunAwal(verifikasi, akunAsal);
     // Akun yang sudah diproses dianggap dokumennya sudah diperiksa
     const diperiksa = verifikasi === 'Menunggu Verifikasi' ? 0 : 1;
     insert.run(id, nama, username, email, verifikasi, akun, tanggal,

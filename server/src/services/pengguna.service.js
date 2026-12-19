@@ -6,7 +6,8 @@ const LogModel = require('../models/log.model');
 const AppError = require('../utils/AppError');
 
 const STATUS_VERIFIKASI = ['Menunggu Verifikasi', 'Terverifikasi', 'Ditolak'];
-const STATUS_AKUN = ['Aktif', 'Suspended'];
+const STATUS_AKUN = ['Belum Aktif', 'Aktif', 'Suspended', 'Nonaktif'];
+const STATUS_AKUN_BISA_DIUBAH = ['Aktif', 'Suspended']; // hanya untuk akun yang sudah terverifikasi
 
 // 1. Daftar pengguna (bisa dicari & difilter)
 function getDaftar({ search = '', status = '' }) {
@@ -56,9 +57,11 @@ function verifikasi(id, { keputusan, catatan }, adminId = null) {
     throw new AppError(400, 'Semua dokumen verifikasi harus diperiksa terlebih dahulu');
   }
 
+  // Status akun ikut berubah: diterima -> Aktif, ditolak -> Nonaktif
   const statusBaru = keputusan === 'terima' ? 'Terverifikasi' : 'Ditolak';
+  const statusAkunBaru = keputusan === 'terima' ? 'Aktif' : 'Nonaktif';
   const catatanBersih = catatan && catatan.trim() ? catatan.trim() : null;
-  PenggunaModel.updateVerifikasi(id, statusBaru, catatanBersih);
+  PenggunaModel.updateVerifikasi(id, statusBaru, statusAkunBaru, catatanBersih);
 
   LogModel.catat({
     adminId,
@@ -72,11 +75,16 @@ function verifikasi(id, { keputusan, catatan }, adminId = null) {
 
 // 4. Ubah status akun: Aktif <-> Suspended
 function ubahStatusAkun(id, { statusAkun }, adminId = null) {
-  if (!STATUS_AKUN.includes(statusAkun)) {
+  if (!STATUS_AKUN_BISA_DIUBAH.includes(statusAkun)) {
     throw new AppError(400, "Status akun harus 'Aktif' atau 'Suspended'");
   }
 
   const pengguna = getDetail(id); // otomatis 404 kalau tidak ada
+
+  // Akun yang belum diverifikasi atau ditolak tidak bisa diaktifkan/di-suspend
+  if (pengguna.statusVerifikasi !== 'Terverifikasi') {
+    throw new AppError(409, 'Status akun hanya dapat diubah untuk akun yang sudah terverifikasi');
+  }
   PenggunaModel.updateStatusAkun(id, statusAkun);
   LogModel.catat({ adminId, aksi: 'UBAH_STATUS_AKUN', penggunaId: id, keterangan: `${pengguna.statusAkun} -> ${statusAkun}` });
 

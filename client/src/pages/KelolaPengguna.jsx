@@ -12,7 +12,7 @@ import {
 import '../kelola-pengguna.css';
 
 const PER_PAGE = 10; // jumlah pengguna per halaman
-const STATUS_OPTIONS = ['Menunggu Verifikasi', 'Terverifikasi', 'Ditolak', 'Aktif', 'Suspended'];
+const STATUS_OPTIONS = ['Menunggu Verifikasi', 'Terverifikasi', 'Ditolak', 'Belum Aktif', 'Aktif', 'Suspended', 'Nonaktif'];
 
 // Warna label status
 const CHIP = {
@@ -21,6 +21,8 @@ const CHIP = {
   Ditolak: 'chip-danger',
   Aktif: 'chip-info',
   Suspended: 'chip-muted',
+  'Belum Aktif': 'chip-muted',
+  Nonaktif: 'chip-muted',
 };
 
 function formatTanggal(teks) {
@@ -324,6 +326,8 @@ export default function KelolaPengguna() {
               {!loading && pageUsers.map((u) => {
                 const pending = u.statusVerifikasi === 'Menunggu Verifikasi';
                 const aktif = u.statusAkun === 'Aktif';
+                // Aktifkan/suspend hanya untuk akun yang sudah terverifikasi
+                const bisaUbahAkun = u.statusVerifikasi === 'Terverifikasi';
                 return (
                   <tr key={u.id}>
                     <td className="cell-id">{u.id}</td>
@@ -341,9 +345,12 @@ export default function KelolaPengguna() {
                           <BadgeCheckIcon size={17} color={pending ? '#FFFFFF' : '#A3B1C2'} />
                         </button>
                         <button type="button" className="action-btn"
-                          aria-label={aktif ? `Suspend akun ${u.nama}` : `Aktifkan akun ${u.nama}`}
-                          data-tooltip={aktif ? 'Suspend akun' : 'Aktifkan akun'} onClick={() => handleToggleAkun(u)}>
-                          {aktif ? <LockIcon size={17} color="#34465F" /> : <UnlockIcon size={17} color="#34465F" />}
+                          aria-label={!bisaUbahAkun ? 'Akun belum terverifikasi' : aktif ? `Suspend akun ${u.nama}` : `Aktifkan akun ${u.nama}`}
+                          data-tooltip={!bisaUbahAkun ? 'Akun belum terverifikasi' : aktif ? 'Suspend akun' : 'Aktifkan akun'}
+                          disabled={!bisaUbahAkun} onClick={() => handleToggleAkun(u)}>
+                          {aktif || !bisaUbahAkun
+                            ? <LockIcon size={17} color={bisaUbahAkun ? '#34465F' : '#A3B1C2'} />
+                            : <UnlockIcon size={17} color="#34465F" />}
                         </button>
                         <button type="button" className="action-btn action-danger"
                           aria-label={`Hapus akun ${u.nama}`} data-tooltip="Hapus akun" onClick={() => openHapus(u)}>

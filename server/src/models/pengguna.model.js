@@ -41,12 +41,12 @@ function findById(id) {
   return db.prepare(`SELECT ${KOLOM} FROM pengguna WHERE id = ?`).get(id) || null;
 }
 
-function updateVerifikasi(id, statusVerifikasi, catatan) {
+function updateVerifikasi(id, statusVerifikasi, statusAkun, catatan) {
   db.prepare(`
     UPDATE pengguna
-    SET status_verifikasi = ?, catatan_verifikasi = ?, diverifikasi_pada = datetime('now', 'localtime')
+    SET status_verifikasi = ?, status_akun = ?, catatan_verifikasi = ?, diverifikasi_pada = datetime('now', 'localtime')
     WHERE id = ?
-  `).run(statusVerifikasi, catatan, id);
+  `).run(statusVerifikasi, statusAkun, catatan, id);
 }
 
 // Menandai dokumen sudah diperiksa (dibuka) oleh admin. jenis = 'ktp' / 'foto'
