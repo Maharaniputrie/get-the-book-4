@@ -1,0 +1,73 @@
+/* ===== Dashboard admin ===== */
+.dash-section { display: flex; flex-direction: column; gap: 16px; }
+.dash-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dash-section-head h2 { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: 20px; color: var(--text); }
+
+.sumber-data {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+.sumber-live { background: #E6F6EE; color: #1E7A4C; }
+.sumber-statis { background: #EEF1F5; color: var(--muted); }
+
+/* Kartu angka */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.stat-card {
+  display: flex; align-items: flex-start; gap: 14px; padding: 18px;
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(27, 43, 68, 0.05);
+}
+.stat-icon {
+  flex: none; width: 42px; height: 42px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.stat-blue { background: var(--blue-soft); color: var(--blue); }
+.stat-green { background: #E6F6EE; color: #1E7A4C; }
+.stat-orange { background: #FFF4E0; color: #8A5A00; }
+.stat-red { background: #FDECEC; color: #B42318; }
+.stat-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.stat-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.stat-nilai { font-family: var(--font-head); font-size: 26px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.stat-ket { font-size: 12px; color: var(--muted); }
+
+/* Kartu isi */
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.dash-card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px;
+  background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(27, 43, 68, 0.05);
+}
+.dash-info { align-items: flex-start; color: var(--muted); font-size: 14px; }
+.dash-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dash-card-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+.dash-card-head .text-muted { font-size: 12px; }
+.dash-link { font-size: 13px; font-weight: 600; }
+.dash-link:hover { text-decoration: underline; }
+.dash-kosong { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--muted); }
+
+/* Grafik batang */
+.grafik { display: flex; align-items: flex-end; gap: 12px; height: 200px; padding-top: 4px; }
+.grafik-kolom { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; min-width: 0; }
+.grafik-angka { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.grafik-track { flex: 1; width: 100%; max-width: 44px; display: flex; align-items: flex-end; }
+.grafik-batang { width: 100%; min-height: 3px; border-radius: 8px 8px 3px 3px; background: var(--blue); transition: height 0.4s ease; }
+.grafik-kolom:hover .grafik-batang { background: var(--blue-dark); }
+.grafik-label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* Daftar antrean verifikasi & buku populer */
+.antrean, .populer { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.antrean li, .populer li {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid #EEF2F7;
+}
+.antrean li:last-child, .populer li:last-child { border-bottom: none; }
+.antrean-avatar, .populer-no {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--blue-soft); color: var(--blue-dark); font-weight: 700; font-size: 14px;
+}
+.populer-no { border-radius: 10px; background: var(--bg); color: var(--text-2); }
+.antrean-teks { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.antrean-teks strong { font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.antrean-teks span { font-size: 12px; color: var(--muted); }
+.populer-kali { font-size: 13px; font-weight: 700; color: var(--blue-dark); }
